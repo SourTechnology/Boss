@@ -1,254 +1,127 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101114">
-  <title>Boss — No Audience, No Problem</title>
-  <style>
-    :root {
-      color-scheme: dark;
-      --bg:#101114; --surface:#191a20; --raised:#212229; --hover:#2a2b33;
-      --text:#f5f4f0; --muted:#9999a4; --line:#303139; --accent:#c5f36c;
-      --accent-ink:#1e2811; --danger:#ff8585;
-    }
-    * { box-sizing:border-box }
-    body {
-      margin:0; min-height:100vh; color:var(--text);
-      background:radial-gradient(ellipse at 50% -25%,#30313a,transparent 55%),var(--bg);
-      font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
-    }
-    button,input,textarea { font:inherit }
-    button { color:inherit; cursor:pointer }
-    button:focus-visible,input:focus-visible,textarea:focus-visible { outline:2px solid var(--accent); outline-offset:2px }
-    [hidden] { display:none!important }
-
-    .auth-wrap { min-height:100vh; display:grid; place-items:center; padding:20px }
-    .auth-card { width:min(410px,100%); padding:29px; border:1px solid #373840; border-radius:21px; background:linear-gradient(145deg,#202128,#18191f); box-shadow:0 24px 80px #0008 }
-    .brand-mark,.avatar { display:grid; place-items:center; flex:none; font-weight:800 }
-    .brand-mark { width:40px; height:40px; border-radius:14px; background:var(--accent); color:var(--accent-ink) }
-    .auth-brand { display:flex; align-items:center; gap:11px; margin-bottom:25px; font-size:22px; font-weight:800 }
-    .auth-card h1 { margin:0 0 5px; font-size:24px }
-    .auth-copy { margin:0 0 18px; color:var(--muted); font-size:12px }
-    .auth-tabs { display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-bottom:17px; padding:4px; border-radius:10px; background:#121317 }
-    .auth-tabs button { padding:9px; border:0; border-radius:8px; background:transparent; color:var(--muted) }
-    .auth-tabs button.active { background:#2a2b32; color:var(--text); font-weight:700 }
-    .field { margin-bottom:12px }
-    .field label { display:block; margin-bottom:6px; color:#d1d1d6; font-size:11px; font-weight:700 }
-    .field input,.field textarea { width:100%; padding:11px 12px; border:1px solid var(--line); border-radius:10px; background:#121317; color:var(--text); font-size:13px }
-    .error { min-height:18px; margin:5px 0 10px; color:var(--danger); font-size:12px }
-    .note { margin:14px 0 0; color:var(--muted); text-align:center; font-size:10px; line-height:1.6 }
-
-    .app { width:min(1160px,100%); min-height:100vh; margin:auto; padding:0 24px; display:grid; grid-template-columns:220px minmax(0,680px) 220px; gap:25px }
-    .sidebar { position:sticky; top:0; height:100vh; padding:28px 0 20px; display:flex; flex-direction:column }
-    .brand { display:flex; align-items:center; gap:11px; margin:0 0 34px 7px; font-size:24px; font-weight:800; letter-spacing:-1px }
-    .nav { display:grid; gap:6px }
-    .nav-button { display:flex; align-items:center; gap:13px; width:100%; padding:12px 14px; border:1px solid transparent; border-radius:13px; background:transparent; color:#aaaab3; text-align:left; transition:.16s }
-    .nav-button:hover { background:var(--surface); color:var(--text) }
-    .nav-button.active { border-color:#c5f36c25; background:#c5f36c0e; color:var(--accent); font-weight:700 }
-    .nav-icon { width:22px; text-align:center; font-size:18px }
-    .spacer { flex:1 }
-    .privacy,.card { padding:16px; border:1px solid var(--line); border-radius:16px; background:linear-gradient(145deg,#202128,#18191f) }
-    .privacy { border-color:#c5f36c29 }
-    .privacy strong,.card h2 { display:block; margin:0 0 6px; font-size:14px }
-    .privacy p,.card p { margin:0; color:var(--muted); font-size:12px; line-height:1.65 }
-
-    main { min-width:0; border-left:1px solid var(--line); border-right:1px solid var(--line) }
-    .topbar { position:sticky; top:0; z-index:2; padding:18px 22px; border-bottom:1px solid var(--line); background:#101114ed; backdrop-filter:blur(16px) }
-    .toprow { display:flex; align-items:center; justify-content:space-between; gap:12px }
-    .topbar h1 { margin:0 0 3px; font-size:21px }
-    .tagline { margin:0; color:var(--muted); font-size:13px }
-    .pill { padding:7px 10px; border:1px solid #c5f36c27; border-radius:999px; background:#c5f36c0b; color:var(--accent); font-size:10px; font-weight:800; white-space:nowrap }
-    .content { padding:19px 18px 40px }
-
-    .cover { height:130px; border:1px solid var(--line); border-radius:16px 16px 0 0; background:radial-gradient(ellipse at 75% 0%,#c5f36c48,transparent 43%),linear-gradient(120deg,#384239,#252b31 55%,#39314a) }
-    .profile { margin-bottom:17px; padding:0 17px 16px; border:1px solid var(--line); border-top:0; border-radius:0 0 16px 16px; background:var(--surface) }
-    .profile-head { display:flex; align-items:flex-end; justify-content:space-between }
-    .profile-avatar { width:82px; height:82px; margin-top:-38px; border:4px solid var(--surface); border-radius:50%; background:var(--accent); color:var(--accent-ink); font-size:27px }
-    .profile-name { margin:8px 0 0; font-size:20px }
-    .handle { color:var(--muted); font-size:13px }
-    .bio { margin:8px 0; color:#ddd; font-size:13px; white-space:pre-wrap }
-    .meta { display:flex; flex-wrap:wrap; gap:14px; color:var(--muted); font-size:12px }
-    .profile-action { padding:8px 12px; border:1px solid var(--line); border-radius:10px; background:var(--raised); font-size:12px }
-    .profile-action:hover { background:var(--hover) }
-
-    .composer { margin-bottom:24px; padding:16px; border:1px solid #373840; border-radius:16px; background:linear-gradient(145deg,#202128,#18191f) }
-    .composer-line { display:flex; gap:11px }
-    .avatar { width:41px; height:41px; border-radius:50%; background:var(--accent); color:var(--accent-ink) }
-    textarea { display:block; width:100%; min-height:70px; resize:vertical; border:0; outline:0; background:transparent; color:var(--text); font-size:15px }
-    textarea::placeholder { color:#777782 }
-    .composer-bottom { display:flex; align-items:center; justify-content:space-between; gap:10px; padding-top:11px; border-top:1px solid var(--line); color:var(--muted); font-size:11px }
-    .primary { padding:9px 15px; border:0; border-radius:10px; background:var(--accent); color:var(--accent-ink); font-weight:800 }
-    .primary:hover { background:#d5ff8b }
-    .primary:disabled { opacity:.45; cursor:not-allowed }
-
-    .heading { display:flex; justify-content:space-between; align-items:center; margin-bottom:11px }
-    .heading h2 { margin:0; font-size:16px }
-    .count { color:var(--muted); font-size:12px }
-    .feed { display:grid; gap:10px }
-    .post { padding:16px; border:1px solid var(--line); border-radius:15px; background:var(--surface) }
-    .post:hover { border-color:#464750 }
-    .post-head { display:flex; align-items:center; gap:10px }
-    .post-avatar { width:38px; height:38px; border-radius:50%; background:var(--accent); color:var(--accent-ink) }
-    .post-name { font-size:13px; font-weight:750 }
-    .post-time { display:block; color:var(--muted); font-size:11px }
-    .lock { margin-left:auto; color:var(--muted); font-size:10px }
-    .post-body { margin:13px 0 8px 48px; font-size:14px; line-height:1.7; white-space:pre-wrap; overflow-wrap:anywhere }
-    .blp-label { display:inline-flex; margin:0 0 12px 48px; padding:4px 8px; border:1px solid #c5f36c45; border-radius:999px; background:#c5f36c12; color:var(--accent); font-size:10px; font-weight:700 }
-    .actions { display:flex; gap:5px; margin-left:48px }
-    .action { padding:6px 9px; border:0; border-radius:8px; background:transparent; color:var(--muted); font-size:11px }
-    .action:hover { background:var(--hover); color:var(--text) }
-    .liked { color:var(--accent) }
-    .empty { padding:40px 20px; border:1px dashed #3b3c44; border-radius:15px; text-align:center }
-    .empty strong { display:block; margin-bottom:5px }
-    .empty p { margin:0; color:var(--muted); font-size:12px }
-
-    .right { padding-top:116px }
-    .card { margin-bottom:12px }
-    .stat { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--line); color:var(--muted); font-size:12px }
-    .stat strong { color:var(--text) }
-    .secondary,.danger { width:100%; margin-top:9px; padding:9px; border:1px solid var(--line); border-radius:10px; background:transparent; color:var(--muted); font-size:12px }
-    .secondary:hover { background:var(--hover); color:var(--text) }
-    .danger { border-color:#ff85852b; color:var(--danger) }
-    .danger:hover { background:#ff858512 }
-    .toast { position:fixed; left:50%; bottom:24px; z-index:10; padding:10px 15px; border:1px solid #c5f36c35; border-radius:11px; background:#22251d; color:var(--accent); font-size:12px; opacity:0; transform:translate(-50%,8px); transition:.2s; pointer-events:none }
-    .toast.show { opacity:1; transform:translate(-50%,0) }
-
-    @media(max-width:900px) { .app { grid-template-columns:185px minmax(0,680px); gap:18px } .right { display:none } }
-    @media(max-width:620px) {
-      .app { display:block; padding:0 10px }
-      .sidebar { position:fixed; inset:auto 0 0; z-index:5; height:auto; padding:6px 10px max(6px,env(safe-area-inset-bottom)); border-top:1px solid var(--line); background:#15161af5 }
-      .brand,.privacy,.spacer { display:none }
-      .nav { display:flex; justify-content:space-around }
-      .nav-button { flex:1; justify-content:center; padding:9px 4px; font-size:10px }
-      .nav-icon { font-size:16px }
-      main { padding-bottom:70px; border:0 }
-      .topbar { padding:15px 12px }
-      .content { padding:13px 2px 24px }
-      .right { display:none }
-      .pill { font-size:9px; padding:6px }
-      .cover { height:105px }
-    }
-    @media(max-width:390px) { .pill { display:none } .auth-card { padding:23px } }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101114">
+<title>Boss — Your Space</title>
+<style>
+:root{color-scheme:dark;--bg:#101114;--surface:#191a20;--raised:#212229;--hover:#2a2b33;--text:#f5f4f0;--muted:#9999a4;--line:#303139;--accent:#c5f36c;--accent-ink:#1e2811;--danger:#ff8585;--shadow:#0008}
+[data-theme="light"]{color-scheme:light;--bg:#f4f5f1;--surface:#fff;--raised:#f0f1ec;--hover:#e7e9e2;--text:#20221e;--muted:#72766e;--line:#dfe1da;--accent:#58791c;--accent-ink:#fff;--danger:#c53c3c;--shadow:#20221e18}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--text);background:radial-gradient(ellipse at 50% -25%,#30313a55,transparent 55%),var(--bg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}[hidden]{display:none!important}
+.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:20px}.auth-card{width:min(410px,100%);padding:29px;border:1px solid var(--line);border-radius:21px;background:var(--surface);box-shadow:0 24px 80px var(--shadow)}
+.brand-mark,.avatar{display:grid;place-items:center;flex:none;font-weight:800}.brand-mark{width:40px;height:40px;border-radius:14px;background:var(--accent);color:var(--accent-ink)}.auth-brand{display:flex;align-items:center;gap:11px;margin-bottom:25px;font-size:22px;font-weight:800}
+.auth-card h1{margin:0 0 5px;font-size:24px}.auth-copy{margin:0 0 18px;color:var(--muted);font-size:12px}.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:17px;padding:4px;border-radius:10px;background:var(--bg)}
+.auth-tabs button{padding:9px;border:0;border-radius:8px;background:transparent;color:var(--muted)}.auth-tabs button.active{background:var(--hover);color:var(--text);font-weight:700}
+.field{margin-bottom:12px}.field label{display:block;margin-bottom:6px;color:var(--muted);font-size:11px;font-weight:700}.field input,.field textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font-size:13px}
+.error{min-height:18px;margin:5px 0 10px;color:var(--danger);font-size:12px}.note{margin:14px 0 0;color:var(--muted);text-align:center;font-size:10px;line-height:1.6}
+.app{width:min(1220px,100%);min-height:100vh;margin:auto;padding:0 24px;display:grid;grid-template-columns:220px minmax(0,680px) 240px;gap:25px}
+.sidebar{position:sticky;top:0;height:100vh;padding:28px 0 20px;display:flex;flex-direction:column}.brand{display:flex;align-items:center;gap:11px;margin:0 0 34px 7px;font-size:24px;font-weight:800;letter-spacing:-1px}
+.nav{display:grid;gap:6px}.nav-button{display:flex;align-items:center;gap:13px;width:100%;padding:12px 14px;border:1px solid transparent;border-radius:13px;background:transparent;color:var(--muted);text-align:left}
+.nav-button:hover{background:var(--surface);color:var(--text)}.nav-button.active{border-color:color-mix(in srgb,var(--accent) 25%,transparent);background:color-mix(in srgb,var(--accent) 9%,transparent);color:var(--accent);font-weight:700}.nav-icon{width:22px;text-align:center;font-size:18px}.spacer{flex:1}
+.privacy,.card{padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}.privacy{border-color:color-mix(in srgb,var(--accent) 30%,transparent)}
+.privacy strong,.card h2{display:block;margin:0 0 6px;font-size:14px}.privacy p,.card p{margin:0;color:var(--muted);font-size:12px;line-height:1.65}
+main{min-width:0;border-left:1px solid var(--line);border-right:1px solid var(--line)}.topbar{position:sticky;top:0;z-index:2;padding:16px 22px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(16px)}
+.toprow{display:flex;align-items:center;justify-content:space-between;gap:12px}.topbar h1{margin:0 0 3px;font-size:21px}.tagline{margin:0;color:var(--muted);font-size:13px}.top-actions{display:flex;align-items:center;gap:8px}
+.pill{padding:7px 10px;border:1px solid color-mix(in srgb,var(--accent) 25%,transparent);border-radius:999px;color:var(--accent);font-size:10px;font-weight:800;white-space:nowrap}.icon-button{width:38px;height:38px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.content{padding:19px 18px 40px}.cover{height:160px;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:17px 17px 0 0;background:radial-gradient(ellipse at 75% 0%,#c5f36c48,transparent 43%),linear-gradient(120deg,#384239,#252b31 55%,#39314a);background-position:center;background-size:cover}
+.cover-tools{position:absolute;right:12px;bottom:12px;display:flex;gap:7px}.mini-button{padding:7px 10px;border:1px solid #ffffff55;border-radius:9px;background:#111b;color:white;font-size:11px}
+.profile{margin-bottom:17px;padding:0 17px 16px;border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px;background:var(--surface)}.profile-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.profile-avatar{width:86px;height:86px;margin-top:-38px;overflow:hidden;border:4px solid var(--surface);border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:27px}
+.profile-avatar img,.post-avatar img,.user-avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit}.profile-name{margin:8px 0 0;font-size:20px}.handle{color:var(--muted);font-size:13px}.bio{margin:8px 0;color:var(--text);font-size:13px;white-space:pre-wrap}
+.meta,.profile-stats{display:flex;flex-wrap:wrap;gap:14px;color:var(--muted);font-size:12px}.profile-action{padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--raised);font-size:12px}.profile-action:hover{background:var(--hover)}
+.verified{display:inline-grid;place-items:center;width:17px;height:17px;margin-left:5px;border-radius:50%;background:#4b9cff;color:white;font-size:11px;vertical-align:middle}
+.composer{margin-bottom:24px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}.composer-line{display:flex;gap:11px}
+.avatar{width:41px;height:41px;overflow:hidden;border-radius:50%;background:var(--accent);color:var(--accent-ink)}textarea{display:block;width:100%;min-height:70px;resize:vertical;border:0;outline:0;background:transparent;color:var(--text);font-size:15px}textarea::placeholder{color:var(--muted)}
+.composer-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:11px;border-top:1px solid var(--line);color:var(--muted);font-size:11px}
+.primary{padding:9px 15px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-weight:800}.primary:hover{filter:brightness(1.08)}.primary:disabled{opacity:.45;cursor:not-allowed}
+.heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px}.heading h2{margin:0;font-size:16px}.count{color:var(--muted);font-size:12px}
+.feed{display:grid;gap:10px}.post{padding:16px;border:1px solid var(--line);border-radius:15px;background:var(--surface)}.post:hover{border-color:var(--muted)}
+.post-head{display:flex;align-items:center;gap:10px}.post-avatar{width:38px;height:38px;overflow:hidden;border-radius:50%;background:var(--accent);color:var(--accent-ink)}.post-name{font-size:13px;font-weight:750}.post-time{display:block;color:var(--muted);font-size:11px}.lock{margin-left:auto;color:var(--muted);font-size:10px}
+.post-body{margin:13px 0 8px 48px;font-size:14px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}.blp-label{display:inline-flex;margin:0 0 12px 48px;padding:4px 8px;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);border-radius:999px;color:var(--accent);font-size:10px;font-weight:700}
+.actions{display:flex;flex-wrap:wrap;gap:5px;margin-left:48px}.action{padding:6px 9px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:11px}.action:hover{background:var(--hover);color:var(--text)}.liked{color:var(--accent)}
+.empty{padding:40px 20px;border:1px dashed var(--line);border-radius:15px;text-align:center}.empty strong{display:block;margin-bottom:5px}.empty p{margin:0;color:var(--muted);font-size:12px}
+.right{padding-top:116px}.card{margin-bottom:12px}.stat{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);color:var(--muted);font-size:12px}.stat strong{color:var(--text)}
+.secondary,.danger{width:100%;margin-top:9px;padding:9px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--muted);font-size:12px}.secondary:hover{background:var(--hover);color:var(--text)}.danger{border-color:color-mix(in srgb,var(--danger) 30%,transparent);color:var(--danger)}
+.post-image{display:block;max-width:calc(100% - 48px);max-height:520px;margin:12px 0 12px 48px;border:1px solid var(--line);border-radius:13px;object-fit:contain}
+.comment-area{margin:12px 0 0 48px;padding-top:10px;border-top:1px solid var(--line)}.comment-list{display:grid;gap:8px;margin-bottom:10px}
+.comment{padding:9px 11px;border-radius:10px;background:var(--raised);font-size:12px}.comment-meta{display:flex;justify-content:space-between;gap:8px;margin-bottom:3px;color:var(--muted);font-size:10px}
+.comment-text{white-space:pre-wrap;overflow-wrap:anywhere}.comment-reply{margin:7px 0 0 14px;padding:7px 9px;border-left:2px solid var(--line);color:var(--muted)}
+.comment-form{display:flex;gap:7px}.comment-form input{min-width:0;flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text);font-size:12px}.comment-form button{padding:7px 10px;border:0;border-radius:9px;background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:700}
+.post-editor{width:100%;min-height:85px;margin:12px 0 8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text)}.post-edit-actions{display:flex;gap:7px;margin-left:48px}
+.toast{position:fixed;left:50%;bottom:24px;z-index:10;padding:10px 15px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--text);font-size:12px;opacity:0;transform:translate(-50%,8px);transition:.2s;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:960px){.app{grid-template-columns:185px minmax(0,680px);gap:18px}.right{display:none}}
+@media(max-width:620px){.app{display:block;padding:0 10px}.sidebar{position:fixed;inset:auto 0 0;z-index:5;height:auto;padding:6px 10px max(6px,env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--surface)}.brand,.privacy,.spacer{display:none}.nav{display:flex;justify-content:space-around}.nav-button{flex:1;justify-content:center;padding:9px 4px;font-size:10px}.nav-icon{font-size:16px}main{padding-bottom:70px;border:0}.topbar{padding:14px 12px}.content{padding:13px 2px 24px}.pill{display:none}.cover{height:125px}.post-image{max-width:100%;margin-left:0}.comment-area{margin-left:0}}
+</style>
 </head>
 <body>
-
-<section class="auth-wrap" id="authScreen" hidden>
-  <div class="auth-card">
-    <div class="auth-brand"><span class="brand-mark">B</span><span>Boss</span></div>
-    <h1 id="authHeading">Welcome back.</h1>
-    <p class="auth-copy" id="authCopy">Log in to your account on this browser.</p>
-    <div class="auth-tabs">
-      <button type="button" class="active" id="loginTab">Log in</button>
-      <button type="button" id="signupTab">Sign up</button>
-    </div>
-    <form id="authForm">
-      <div class="field" id="nameField" hidden>
-        <label for="authName">Display name</label>
-        <input id="authName" maxlength="40" autocomplete="name" placeholder="Your name">
-      </div>
-      <div class="field">
-        <label for="authEmail">Email</label>
-        <input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com">
-      </div>
-      <div class="field">
-        <label for="authPassword">Password</label>
-        <input id="authPassword" type="password" minlength="6" autocomplete="current-password" required placeholder="At least 6 characters">
-      </div>
-      <p class="error" id="authError" aria-live="polite"></p>
-      <button class="primary" id="authSubmit" type="submit" style="width:100%">Log in to Boss</button>
-    </form>
-    <p class="note">Demo accounts are stored in this browser only. This is not secure server authentication.</p>
-  </div>
-</section>
+<section class="auth-wrap" id="authScreen" hidden><div class="auth-card">
+  <div class="auth-brand"><span class="brand-mark">B</span><span>Boss</span></div>
+  <h1 id="authHeading">Welcome back.</h1><p class="auth-copy" id="authCopy">Log in to your account on this browser.</p>
+  <div class="auth-tabs"><button type="button" class="active" id="loginTab">Log in</button><button type="button" id="signupTab">Sign up</button></div>
+  <form id="authForm">
+    <div class="field" id="nameField" hidden><label for="authName">Display name</label><input id="authName" maxlength="40" autocomplete="name" placeholder="Your name"></div>
+    <div class="field"><label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+    <div class="field"><label for="authPassword">Password</label><input id="authPassword" type="password" minlength="6" autocomplete="current-password" required placeholder="At least 6 characters"></div>
+    <p class="error" id="authError" aria-live="polite"></p><button class="primary" id="authSubmit" type="submit" style="width:100%">Log in to Boss</button>
+  </form>
+  <p class="note">Demo accounts and media are stored locally in this browser. This is not secure server authentication.</p>
+</div></section>
 
 <div class="app" id="app" hidden>
-  <aside class="sidebar">
-    <div class="brand"><span class="brand-mark">B</span><span>Boss</span></div>
+  <aside class="sidebar"><div class="brand"><span class="brand-mark">B</span><span>Boss</span></div>
     <nav class="nav" aria-label="Main navigation">
       <button class="nav-button active" type="button" data-view="feed"><span class="nav-icon">⌂</span>Home</button>
       <button class="nav-button" type="button" data-view="profile"><span class="nav-icon">◉</span>Profile</button>
       <button class="nav-button" type="button" data-view="saved"><span class="nav-icon">♧</span>Saved</button>
-    </nav>
-    <div class="spacer"></div>
-    <section class="privacy"><strong>🔒 Your space is private</strong><p>Your posts and profile are saved in this browser.</p></section>
+    </nav><div class="spacer"></div><section class="privacy"><strong>🔒 Your space is private</strong><p>Your posts and profile are saved in this browser.</p></section>
   </aside>
-
   <main>
-    <header class="topbar">
-      <div class="toprow">
-        <div><h1>No Audience, No Problem.</h1><p class="tagline">Your own corner of the internet.</p></div>
-        <span class="pill">● PRIVATE SPACE</span>
-      </div>
-    </header>
+    <header class="topbar"><div class="toprow"><div><h1>Boss</h1><p class="tagline">Your corner of the internet.</p></div><div class="top-actions"><span class="pill">● PRIVATE SPACE</span><button class="icon-button" id="themeButton" type="button" aria-label="Switch theme">☀</button></div></div></header>
     <div class="content">
       <section id="profileSection" hidden>
-        <div class="cover"></div>
-        <div class="profile">
-          <div class="profile-head">
-            <div class="avatar profile-avatar" id="profileAvatar">Y</div>
-            <button class="profile-action" id="editProfileButton" type="button">Edit profile</button>
-          </div>
-          <h2 class="profile-name" id="profileName">You</h2>
-          <div class="handle" id="profileHandle">@you</div>
-          <p class="bio" id="profileBio"></p>
-          <div class="meta"><span id="profileLocation"></span><span id="joinedDate"></span><span id="profilePostCount"></span></div>
+        <div class="cover" id="profileCover"><div class="cover-tools"><button class="mini-button" id="changeBannerButton" type="button">Change banner</button><button class="mini-button" id="removeBannerButton" type="button" hidden>Remove</button></div></div>
+        <input id="bannerFile" type="file" accept="image/*" hidden><input id="avatarFile" type="file" accept="image/*" hidden>
+        <div class="profile"><div class="profile-head"><div class="avatar profile-avatar" id="profileAvatar" title="Click to change picture">Y</div><button class="profile-action" id="editProfileButton" type="button">Edit profile</button></div>
+          <h2 class="profile-name" id="profileName">You</h2><div class="handle" id="profileHandle">@you</div><p class="bio" id="profileBio"></p>
+          <div class="meta"><span id="profileLocation"></span><span id="joinedDate"></span></div>
+          <div class="profile-stats"><span id="profilePostCount">0 posts</span><span><strong id="followerCount">0</strong> followers</span><span><strong id="followingCount">0</strong> following</span></div>
         </div>
-        <section id="editProfilePanel" class="card" hidden>
-          <h2>Edit profile</h2>
-          <form id="profileForm">
-            <div class="field"><label for="editName">Display name</label><input id="editName" maxlength="40" required></div>
-            <div class="field"><label for="editUsername">Username</label><input id="editUsername" maxlength="24" pattern="[A-Za-z0-9_]+" required></div>
-            <div class="field"><label for="editBio">Bio</label><textarea id="editBio" maxlength="160"></textarea></div>
-            <div class="field"><label for="editLocation">Location</label><input id="editLocation" maxlength="60"></div>
-            <button class="primary" type="submit">Save profile</button>
-            <button class="profile-action" id="cancelEdit" type="button">Cancel</button>
-          </form>
-        </section>
-        <div class="heading"><h2>Your posts</h2></div>
-        <section class="feed" id="profileFeed"></section>
+        <section id="editProfilePanel" class="card" hidden><h2>Edit profile</h2><form id="profileForm">
+          <div class="field"><label for="editName">Display name</label><input id="editName" maxlength="40" required></div>
+          <div class="field"><label for="editUsername">Username</label><input id="editUsername" maxlength="24" pattern="[A-Za-z0-9_]+" required></div>
+          <div class="field"><label for="editBio">Bio</label><textarea id="editBio" maxlength="160"></textarea></div>
+          <div class="field"><label for="editLocation">Location</label><input id="editLocation" maxlength="60"></div>
+          <button class="primary" type="submit">Save profile</button> <button class="profile-action" id="cancelEdit" type="button">Cancel</button>
+        </form></section>
+        <div class="heading"><h2>Your posts</h2></div><section class="feed" id="profileFeed"></section>
       </section>
 
       <section id="homeSection">
-        <section class="composer" id="composer">
-          <form id="postForm">
-            <div class="composer-line">
-              <div class="avatar user-avatar">Y</div>
-              <textarea id="postInput" maxlength="500" placeholder="What’s happening in your world?"></textarea>
-            </div>
-            <div class="composer-bottom">
-              <span>🔒 Only visible to you</span>
-              <button class="primary" id="postButton" type="submit" disabled>Post</button>
-            </div>
-          </form>
-        </section>
-        <div class="heading"><h2 id="feedHeading">Your feed</h2><span class="count" id="postCount">0 posts</span></div>
-        <section class="feed" id="feed" aria-live="polite"></section>
+        <section class="composer" id="composer"><form id="postForm">
+          <div class="composer-line"><div class="avatar user-avatar">Y</div><textarea id="postInput" maxlength="500" placeholder="What’s happening in your world?"></textarea></div>
+          <div class="composer-bottom"><span>🔒 Only visible to you</span><div style="display:flex;align-items:center;gap:8px"><label class="profile-action" for="postImageInput">＋ Image</label><span id="imageFileName"></span><button class="primary" id="postButton" type="submit" disabled>Post</button></div></div>
+          <input id="postImageInput" type="file" accept="image/*" hidden>
+        </form></section>
+        <div class="heading"><h2 id="feedHeading">Your feed</h2><span class="count" id="postCount">0 posts</span></div><section class="feed" id="feed" aria-live="polite"></section>
       </section>
     </div>
   </main>
-
   <aside class="right">
-    <section class="card"><h2>Your little corner.</h2><p>A familiar social feed, without the audience. Post what you like and make this space yours.</p></section>
-    <section class="card">
-      <h2>Your account</h2>
-      <div class="stat"><span>Posts</span><strong id="sidePostCount">0</strong></div>
-      <div class="stat"><span>Account</span><strong id="accountLabel">Local</strong></div>
-      <button class="secondary" id="exportButton" type="button">Export my data</button>
-      <button class="danger" id="clearButton" type="button">Clear my posts</button>
-      <button class="secondary" id="logoutButton" type="button">Log out</button>
+    <section class="card"><h2>Your little corner.</h2><p>A familiar feed, without the audience. Post what you like and make this space yours.</p></section>
+    <section class="card"><h2>Your account</h2><div class="stat"><span>Posts</span><strong id="sidePostCount">0</strong></div><div class="stat"><span>Account</span><strong id="accountLabel">Local</strong></div>
+      <button class="secondary" id="exportButton" type="button">Export my data</button><button class="danger" id="clearButton" type="button">Clear my posts</button><button class="secondary" id="logoutButton" type="button">Log out</button>
     </section>
   </aside>
 </div>
-
 <div class="toast" id="toast" role="status"></div>
-
 <script>
 (() => {
   const ACCOUNTS_KEY = "boss-html-accounts-v1";
   const SESSION_KEY = "boss-html-session-v1";
-
+  const THEME_KEY = "boss-theme-v2";
   const BLP_MESSAGES = [
     "A small reminder: taking a break is productive too.",
     "What’s one little thing you’re looking forward to?",
@@ -257,94 +130,91 @@
     "Make a little room for something you enjoy today.",
     "Progress can be quiet. It still counts."
   ];
-
   const DEMO_AUTHORS = [
-    {name:"Milo Park", username:"milo_notes"},
-    {name:"Nia Brooks", username:"nia_brooks"},
-    {name:"Sam Rivers", username:"sam_rivers"},
-    {name:"Jamie Ellis", username:"jamieellis"},
-    {name:"Alex Morgan", username:"alex_morgan"}
+    {name:"Milo Park",username:"milo_notes"},
+    {name:"Nia Brooks",username:"nia_brooks"},
+    {name:"Sam Rivers",username:"sam_rivers"},
+    {name:"Jamie Ellis",username:"jamieellis"},
+    {name:"Alex Morgan",username:"alex_morgan"}
   ];
 
   let authMode = "login";
   let view = "feed";
   let toastTimer;
-
   const $ = id => document.getElementById(id);
+  const makeId = () => globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`;
+  const dateNow = () => new Date().toLocaleString([], {dateStyle:"medium",timeStyle:"short"});
 
   function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, char => ({
-      "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
     })[char]);
   }
-
   function readJSON(key, fallback) {
     try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
     catch { return fallback; }
   }
-
-  function currentEmail() {
-    return localStorage.getItem(SESSION_KEY);
-  }
-
-  function accountKey(email, type) {
-    return `boss:${encodeURIComponent(email)}:${type}`;
-  }
-
-  function accounts() {
-    return readJSON(ACCOUNTS_KEY, {});
-  }
-
+  function currentEmail() { return localStorage.getItem(SESSION_KEY); }
+  function accountKey(email, type) { return `boss:${encodeURIComponent(email)}:${type}`; }
+  function accounts() { return readJSON(ACCOUNTS_KEY, {}); }
   function currentAccount() {
     const email = currentEmail();
     return email ? accounts()[email] || null : null;
   }
-
   function getPosts() {
     const email = currentEmail();
     if (!email) return [];
-    const posts = readJSON(accountKey(email, "posts"), []);
-    return Array.isArray(posts) ? posts : [];
+    const value = readJSON(accountKey(email, "posts"), []);
+    return Array.isArray(value) ? value : [];
   }
-
   function savePosts(posts) {
     const email = currentEmail();
     if (email) localStorage.setItem(accountKey(email, "posts"), JSON.stringify(posts));
   }
-
   function getProfile() {
     const all = accounts();
     const account = all[currentEmail()];
     if (!account) return null;
-
-    if (!account.profile) {
-      const name = account.name || "You";
-      account.profile = {
-        name,
-        username: name.toLowerCase().replace(/[^a-z0-9_]/g, "") || "you",
-        bio: "Making this space my own.",
-        location: "",
-        joined: new Date().toISOString()
-      };
-      localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(all));
-    }
-    return account.profile;
+    account.profile ||= {};
+    const profile = account.profile;
+    profile.name ||= account.name || "You";
+    profile.username ||= profile.name.toLowerCase().replace(/[^a-z0-9_]/g, "") || "you";
+    profile.bio ??= "Making this space my own.";
+    profile.location ??= "";
+    profile.joined ||= new Date().toISOString();
+    profile.avatar ??= "";
+    profile.banner ??= "";
+    profile.verified ??= false;
+    localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(all));
+    return profile;
   }
-
   function saveProfile(profile) {
     const all = accounts();
     const account = all[currentEmail()];
+    if (!account) return;
     account.profile = profile;
     account.name = profile.name;
     localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(all));
   }
-
   function showToast(message) {
     $("toast").textContent = message;
     $("toast").classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => $("toast").classList.remove("show"), 2200);
+    toastTimer = setTimeout(() => $("toast").classList.remove("show"), 2300);
   }
+  function setTheme(theme) {
+    theme = theme === "light" ? "light" : "dark";
+    document.documentElement.dataset.theme = theme;
+    $("themeButton").textContent = theme === "dark" ? "☀" : "☾";
+    $("themeButton").title = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
+    $("themeButton").setAttribute("aria-label", $("themeButton").title);
+    document.querySelector('meta[name="theme-color"]').content = theme === "dark" ? "#101114" : "#f4f5f1";
+    localStorage.setItem(THEME_KEY, JSON.stringify(theme));
+  }
+  setTheme(readJSON(THEME_KEY, "dark"));
+  $("themeButton").addEventListener("click", () =>
+    setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark")
+  );
 
   function setAuthMode(mode) {
     authMode = mode;
@@ -361,7 +231,6 @@
     $("authSubmit").textContent = signup ? "Create account" : "Log in to Boss";
     $("authError").textContent = "";
   }
-
   $("loginTab").addEventListener("click", () => setAuthMode("login"));
   $("signupTab").addEventListener("click", () => setAuthMode("signup"));
 
@@ -376,17 +245,18 @@
         $("authError").textContent = "An account with this email already exists in this browser.";
         return;
       }
-
       const name = $("authName").value.trim() || "You";
       all[email] = {
-        password,
-        name,
+        password, name,
         profile: {
           name,
-          username: name.toLowerCase().replace(/[^a-z0-9_]/g, "") || "you",
-          bio: "Making this space my own.",
-          location: "",
-          joined: new Date().toISOString()
+          username:name.toLowerCase().replace(/[^a-z0-9_]/g, "") || "you",
+          bio:"Making this space my own.",
+          location:"",
+          joined:new Date().toISOString(),
+          avatar:"",
+          banner:"",
+          verified:false
         }
       };
       localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(all));
@@ -404,66 +274,97 @@
     showToast(authMode === "signup" ? "Your account is ready." : "Welcome back.");
   });
 
+  function imageMarkup(src, fallback) {
+    return src ? `<img src="${escapeHTML(src)}" alt="">` : escapeHTML(fallback);
+  }
   function renderProfile() {
     const profile = getProfile();
-    const initial = (profile.name || "Y").trim().charAt(0).toUpperCase();
-
-    document.querySelectorAll(".user-avatar").forEach(el => el.textContent = initial);
-    $("profileAvatar").textContent = initial;
-    $("profileName").textContent = profile.name;
+    if (!profile) return;
+    const initial = profile.name.trim().charAt(0).toUpperCase() || "Y";
+    document.querySelectorAll(".user-avatar").forEach(el => {
+      el.innerHTML = imageMarkup(profile.avatar, initial);
+    });
+    $("profileAvatar").innerHTML = imageMarkup(profile.avatar, initial);
+    $("profileName").innerHTML =
+      `${escapeHTML(profile.name)}${profile.verified ? '<span class="verified" title="Local demo verification">✓</span>' : ""}`;
     $("profileHandle").textContent = "@" + profile.username;
     $("profileBio").textContent = profile.bio || "Add a bio to make this space yours.";
     $("profileLocation").textContent = profile.location ? "📍 " + profile.location : "";
     $("joinedDate").textContent = "🗓 Joined " +
-      new Date(profile.joined).toLocaleDateString([], {month:"short", year:"numeric"});
-    $("profilePostCount").textContent = "▤ " + getPosts().length + " posts";
+      new Date(profile.joined).toLocaleDateString([], {month:"short",year:"numeric"});
+    $("profilePostCount").textContent = `${getPosts().filter(post => !post.blp).length} posts`;
     $("accountLabel").textContent = currentEmail();
+    $("followerCount").textContent = "0";
+    $("followingCount").textContent = "0";
+    $("profileCover").style.backgroundImage = profile.banner
+      ? `url("${profile.banner.replace(/["\\]/g, "")}")`
+      : "";
+    $("removeBannerButton").hidden = !profile.banner;
   }
 
   function postHTML(post) {
     const profile = getProfile();
     const author = post.blp
-      ? {name:post.authorName || "Boss Sample", username:post.authorHandle || "boss_sample"}
-      : {name:profile.name, username:profile.username};
-    const initial = (author.name || "Y").trim().charAt(0).toUpperCase();
+      ? {name:post.authorName || "Boss Sample",username:post.authorHandle || "boss_sample",avatar:post.authorAvatar || ""}
+      : {name:profile.name,username:profile.username,avatar:profile.avatar};
+    const initial = author.name.trim().charAt(0).toUpperCase() || "Y";
+    const comments = Array.isArray(post.comments) ? post.comments : [];
+    const commentsHTML = comments.map(comment => `
+      <div class="comment">
+        <div class="comment-meta"><strong>${escapeHTML(comment.author || "You")}</strong><span>${escapeHTML(comment.date || "")}</span></div>
+        <div class="comment-text">${escapeHTML(comment.text)}</div>
+        ${(comment.replies || []).map(reply => `<div class="comment-reply"><strong>${escapeHTML(reply.author)}:</strong> ${escapeHTML(reply.text)}</div>`).join("")}
+        <button class="action" data-action="reply-comment" data-id="${escapeHTML(post.id)}" data-comment-id="${escapeHTML(comment.id)}" type="button">Reply</button>
+      </div>`).join("");
 
-    return `
-      <article class="post">
-        <div class="post-head">
-          <div class="avatar post-avatar">${escapeHTML(initial)}</div>
-          <div>
-            <div class="post-name">${escapeHTML(author.name)} <span class="handle">@${escapeHTML(author.username)}</span></div>
-            <time class="post-time">${escapeHTML(post.date)}</time>
-          </div>
-          <span class="lock">${post.blp ? "ℹ Demo post" : "🔒 Only you"}</span>
-        </div>
-        <div class="post-body">${escapeHTML(post.text)}</div>
-        ${post.blp ? '<div class="blp-label">Boss Labeled Post (BLP) · Demo</div>' : ""}
-        <div class="actions">
-          <button class="action ${post.liked ? "liked" : ""}" data-action="like" data-id="${escapeHTML(post.id)}" type="button">${post.liked ? "♥ Liked" : "♡ Like"}</button>
-          <button class="action" data-action="save" data-id="${escapeHTML(post.id)}" type="button">${post.saved ? "★ Saved" : "☆ Save"}</button>
-          ${post.blp ? "" : `<button class="action" data-action="delete" data-id="${escapeHTML(post.id)}" type="button">Delete</button>`}
-        </div>
-      </article>`;
+    return `<article class="post">
+      <div class="post-head">
+        <div class="avatar post-avatar">${imageMarkup(author.avatar, initial)}</div>
+        <div><div class="post-name">${escapeHTML(author.name)}${post.blp || profile.verified ? '<span class="verified" title="Demo verification">✓</span>' : ""} <span class="handle">@${escapeHTML(author.username)}</span></div>
+          <time class="post-time">${escapeHTML(post.date)}</time></div>
+        ${post.blp
+          ? `<button class="action lock" data-action="view-blp" data-id="${escapeHTML(post.id)}" type="button">View demo profile</button>`
+          : '<span class="lock">🔒 Only you</span>'}
+      </div>
+      ${post.editing
+        ? `<textarea class="post-editor" data-edit-input="${escapeHTML(post.id)}">${escapeHTML(post.text)}</textarea>
+           <div class="post-edit-actions"><button class="action" data-action="save-edit" data-id="${escapeHTML(post.id)}" type="button">Save edit</button><button class="action" data-action="cancel-edit" data-id="${escapeHTML(post.id)}" type="button">Cancel</button></div>`
+        : `<div class="post-body">${escapeHTML(post.text)}</div>`}
+      ${post.image ? `<img class="post-image" src="${escapeHTML(post.image)}" alt="Image attached to post">` : ""}
+      ${post.blp ? '<div class="blp-label">Boss Labeled Post (BLP) · Demo</div>' : ""}
+      <div class="actions">
+        <button class="action ${post.liked ? "liked" : ""}" data-action="like" data-id="${escapeHTML(post.id)}" type="button">${post.liked ? "♥ Liked" : "♡ Like"}</button>
+        <button class="action" data-action="save" data-id="${escapeHTML(post.id)}" type="button">${post.saved ? "★ Saved" : "☆ Save"}</button>
+        <button class="action" data-action="toggle-comments" data-id="${escapeHTML(post.id)}" type="button">Comments (${comments.length})</button>
+        <button class="action" data-action="reply-post" data-id="${escapeHTML(post.id)}" type="button">Reply</button>
+        <button class="action" data-action="share-post" data-id="${escapeHTML(post.id)}" type="button">Share</button>
+        ${post.blp
+          ? `<button class="action" data-action="report-post" data-id="${escapeHTML(post.id)}" type="button">Report post</button><button class="action" data-action="report-profile" data-id="${escapeHTML(post.id)}" type="button">Report profile</button>`
+          : `<button class="action" data-action="edit-post" data-id="${escapeHTML(post.id)}" type="button">Edit</button><button class="action" data-action="delete" data-id="${escapeHTML(post.id)}" type="button">Delete</button>`}
+      </div>
+      <section class="comment-area" id="comments-${escapeHTML(post.id)}" hidden>
+        <div class="comment-list">${commentsHTML || '<span class="handle">No comments yet.</span>'}</div>
+        <form class="comment-form" data-comment-form="${escapeHTML(post.id)}">
+          <input name="comment" maxlength="300" placeholder="Write a comment…" required><button type="submit">Comment</button>
+        </form>
+      </section>
+    </article>`;
   }
 
   function render() {
     if (!currentAccount()) return;
-
     const posts = getPosts();
     renderProfile();
-
     const visible = view === "saved" ? posts.filter(post => post.saved) : posts;
     $("feed").innerHTML = visible.length
       ? visible.map(postHTML).join("")
       : `<div class="empty"><strong>${view === "saved" ? "Nothing saved yet." : "Welcome to Boss."}</strong><p>${view === "saved" ? "Save a post to find it here later." : "Share a thought, a small win, or anything you want to remember."}</p></div>`;
-
-    $("profileFeed").innerHTML = posts.length
-      ? posts.map(postHTML).join("")
-      : `<div class="empty"><strong>Your profile starts here.</strong><p>Your posts will appear here.</p></div>`;
-
+    const ownPosts = posts.filter(post => !post.blp);
+    $("profileFeed").innerHTML = ownPosts.length
+      ? ownPosts.map(postHTML).join("")
+      : '<div class="empty"><strong>Your profile starts here.</strong><p>Your posts will appear here.</p></div>';
     $("postCount").textContent = `${posts.length} ${posts.length === 1 ? "post" : "posts"}`;
-    $("sidePostCount").textContent = posts.length;
+    $("sidePostCount").textContent = ownPosts.length;
     $("feedHeading").textContent = view === "saved" ? "Saved posts" : "Your feed";
   }
 
@@ -477,62 +378,172 @@
     $("composer").hidden = next !== "feed";
     $("editProfilePanel").hidden = true;
     render();
-    window.scrollTo({top:0, behavior:"smooth"});
+    window.scrollTo({top:0,behavior:"smooth"});
   }
+  document.querySelectorAll(".nav-button").forEach(button =>
+    button.addEventListener("click", () => setView(button.dataset.view))
+  );
 
-  document.querySelectorAll(".nav-button").forEach(button => {
-    button.addEventListener("click", () => setView(button.dataset.view));
+  function fileToDataURL(file) {
+    return new Promise((resolve,reject) => {
+      if (!file || !file.type.startsWith("image/")) return reject(new Error("Choose an image file."));
+      if (file.size > 1_500_000) return reject(new Error("Choose an image under 1.5 MB."));
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error("Could not read that image."));
+      reader.readAsDataURL(file);
+    });
+  }
+  $("changeBannerButton").addEventListener("click", () => $("bannerFile").click());
+  $("profileAvatar").addEventListener("click", () => $("avatarFile").click());
+  $("bannerFile").addEventListener("change", async event => {
+    try {
+      const profile = getProfile();
+      profile.banner = await fileToDataURL(event.target.files[0]);
+      saveProfile(profile); render(); showToast("Banner updated.");
+    } catch(error) { if (error.message) showToast(error.message); }
+    event.target.value = "";
+  });
+  $("avatarFile").addEventListener("change", async event => {
+    try {
+      const profile = getProfile();
+      profile.avatar = await fileToDataURL(event.target.files[0]);
+      saveProfile(profile); render(); showToast("Profile picture updated.");
+    } catch(error) { if (error.message) showToast(error.message); }
+    event.target.value = "";
+  });
+  $("removeBannerButton").addEventListener("click", () => {
+    const profile = getProfile();
+    profile.banner = "";
+    saveProfile(profile); render(); showToast("Banner removed.");
   });
 
   $("postInput").addEventListener("input", () => {
-    $("postButton").disabled = !$("postInput").value.trim();
+    $("postButton").disabled = !$("postInput").value.trim() && !$("postImageInput").files.length;
   });
-
-  $("postForm").addEventListener("submit", event => {
+  $("postImageInput").addEventListener("change", event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/") || file.size > 1_500_000) {
+      showToast("Choose an image under 1.5 MB.");
+      event.target.value = "";
+      $("imageFileName").textContent = "";
+      return;
+    }
+    $("imageFileName").textContent = file.name;
+    $("postButton").disabled = false;
+  });
+  $("postForm").addEventListener("submit", async event => {
     event.preventDefault();
     const text = $("postInput").value.trim();
-    if (!text) return;
-
+    const imageFile = $("postImageInput").files[0];
+    if (!text && !imageFile) return;
+    let image = "";
+    if (imageFile) {
+      try { image = await fileToDataURL(imageFile); }
+      catch(error) { showToast(error.message); return; }
+    }
     const posts = getPosts();
-    posts.unshift({
-      id: globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`,
-      text,
-      date: new Date().toLocaleString([], {dateStyle:"medium", timeStyle:"short"}),
-      liked:false,
-      saved:false,
-      blp:false
-    });
-
+    posts.unshift({id:makeId(),text,date:dateNow(),image,liked:false,saved:false,blp:false,comments:[]});
     savePosts(posts);
     $("postInput").value = "";
+    $("postImageInput").value = "";
+    $("imageFileName").textContent = "";
     $("postButton").disabled = true;
     setView("feed");
     showToast("Posted to your private feed.");
   });
 
+  document.addEventListener("submit", event => {
+    const form = event.target.closest("[data-comment-form]");
+    if (!form) return;
+    event.preventDefault();
+    const postId = form.dataset.commentForm;
+    const text = form.elements.comment.value.trim();
+    if (!text) return;
+    const posts = getPosts();
+    const post = posts.find(item => item.id === postId);
+    if (!post) return;
+    post.comments ||= [];
+    post.comments.push({id:makeId(),author:getProfile().name,text,date:dateNow(),replies:[]});
+    savePosts(posts);
+    render();
+    const panel = document.getElementById(`comments-${CSS.escape(postId)}`);
+    if (panel) panel.hidden = false;
+    showToast("Comment added.");
+  });
+
   document.addEventListener("click", event => {
     const button = event.target.closest("[data-action]");
     if (!button) return;
-
     const posts = getPosts();
     const post = posts.find(item => item.id === button.dataset.id);
+
+    if (button.dataset.action === "view-blp") {
+      if (!post?.blp) return;
+      alert(`${post.authorName} (@${post.authorHandle})\n\nBoss demo profile\n\nThis is an automatically generated demo account, not a real person.`);
+      return;
+    }
     if (!post) return;
 
-    if (button.dataset.action === "like") {
-      post.liked = !post.liked;
-    } else if (button.dataset.action === "save") {
+    if (button.dataset.action === "toggle-comments") {
+      const panel = document.getElementById(`comments-${CSS.escape(post.id)}`);
+      panel.hidden = !panel.hidden;
+      return;
+    }
+    if (button.dataset.action === "edit-post") {
+      post.editing = true; savePosts(posts); render(); return;
+    }
+    if (button.dataset.action === "cancel-edit") {
+      post.editing = false; savePosts(posts); render(); return;
+    }
+    if (button.dataset.action === "save-edit") {
+      const input = document.querySelector(`[data-edit-input="${CSS.escape(post.id)}"]`);
+      const text = input?.value.trim();
+      if (!text) return showToast("Post text cannot be empty.");
+      post.text = text; post.editing = false; savePosts(posts); render(); showToast("Post updated."); return;
+    }
+    if (button.dataset.action === "reply-post") {
+      const text = prompt("Write a reply to this post:");
+      if (!text?.trim()) return;
+      posts.unshift({id:makeId(),text:`↪ Reply to post: ${text.trim()}`,date:dateNow(),liked:false,saved:false,blp:false,comments:[],replyTo:post.id});
+      savePosts(posts); render(); showToast("Reply posted."); return;
+    }
+    if (button.dataset.action === "reply-comment") {
+      const comment = (post.comments || []).find(item => item.id === button.dataset.commentId);
+      if (!comment) return;
+      const text = prompt("Write a reply to this comment:");
+      if (!text?.trim()) return;
+      comment.replies ||= [];
+      comment.replies.push({author:getProfile().name,text:text.trim()});
+      savePosts(posts); render();
+      const panel = document.getElementById(`comments-${CSS.escape(post.id)}`);
+      if (panel) panel.hidden = false;
+      showToast("Comment reply added."); return;
+    }
+    if (button.dataset.action === "share-post") {
+      const source = post.blp ? post.authorName : getProfile().name;
+      const reaction = prompt(`Share prompt:\n“${post.text}”\n\nAdd your reaction:`);
+      if (!reaction?.trim()) return;
+      posts.unshift({id:makeId(),text:`${source}: ${post.text}\n\n${reaction.trim()}`,date:dateNow(),liked:false,saved:false,blp:false,comments:[],sharedFrom:post.id});
+      savePosts(posts); render(); showToast("Shared to your feed."); return;
+    }
+    if (button.dataset.action === "report-post" || button.dataset.action === "report-profile") {
+      const what = button.dataset.action === "report-post" ? "demo post" : "demo profile";
+      const reason = prompt(`Why are you reporting this ${what}?`);
+      if (reason?.trim()) showToast("Report recorded locally for this demo.");
+      return;
+    }
+    if (button.dataset.action === "like") post.liked = !post.liked;
+    else if (button.dataset.action === "save") {
       post.saved = !post.saved;
       showToast(post.saved ? "Post saved." : "Removed from saved.");
     } else if (button.dataset.action === "delete") {
       if (!confirm("Delete this post?")) return;
       savePosts(posts.filter(item => item.id !== post.id));
-      render();
-      showToast("Post deleted.");
-      return;
+      render(); showToast("Post deleted."); return;
     }
-
-    savePosts(posts);
-    render();
+    savePosts(posts); render();
   });
 
   $("editProfileButton").addEventListener("click", () => {
@@ -544,87 +555,52 @@
     $("editProfilePanel").hidden = false;
     $("editProfilePanel").scrollIntoView({behavior:"smooth"});
   });
-
-  $("cancelEdit").addEventListener("click", () => {
-    $("editProfilePanel").hidden = true;
-  });
-
+  $("cancelEdit").addEventListener("click", () => $("editProfilePanel").hidden = true);
   $("profileForm").addEventListener("submit", event => {
     event.preventDefault();
-    const username = $("editUsername").value.trim().replace(/^@/, "");
+    const username = $("editUsername").value.trim().replace(/^@/,"");
     if (!/^[A-Za-z0-9_]{1,24}$/.test(username)) {
-      showToast("Username can use letters, numbers, and underscores.");
-      return;
+      showToast("Username can use letters, numbers, and underscores."); return;
     }
-
-    saveProfile({
-      ...getProfile(),
-      name:$("editName").value.trim() || "You",
-      username,
-      bio:$("editBio").value.trim(),
-      location:$("editLocation").value.trim()
-    });
-
+    saveProfile({...getProfile(),name:$("editName").value.trim() || "You",username,bio:$("editBio").value.trim(),location:$("editLocation").value.trim()});
     $("editProfilePanel").hidden = true;
-    render();
-    showToast("Profile updated.");
+    render(); showToast("Profile updated.");
   });
 
   $("clearButton").addEventListener("click", () => {
     if (!getPosts().length) return showToast("There are no posts to clear.");
     if (!confirm("Delete all your posts from this browser?")) return;
-    savePosts([]);
-    render();
-    showToast("Your posts were cleared.");
+    savePosts([]); render(); showToast("Your posts were cleared.");
   });
-
   $("exportButton").addEventListener("click", () => {
-    const data = {profile:getProfile(), posts:getPosts()};
-    const file = new Blob([JSON.stringify(data, null, 2)], {type:"application/json"});
+    const file = new Blob([JSON.stringify({profile:getProfile(),posts:getPosts()},null,2)],{type:"application/json"});
     const url = URL.createObjectURL(file);
     const link = document.createElement("a");
-    link.href = url;
-    link.download = "boss-my-data.json";
-    link.click();
-    URL.revokeObjectURL(url);
+    link.href = url; link.download = "boss-my-data.json"; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
     showToast("Your data was exported.");
   });
-
   $("logoutButton").addEventListener("click", () => {
     localStorage.removeItem(SESSION_KEY);
-    $("app").hidden = true;
-    $("authScreen").hidden = false;
-    $("authForm").reset();
-    setAuthMode("login");
+    $("app").hidden = true; $("authScreen").hidden = false;
+    $("authForm").reset(); setAuthMode("login");
   });
 
   function scheduleBLP() {
     const delay = 5 * 60 * 1000 + Math.random() * 20 * 60 * 1000;
-
     setTimeout(() => {
       if (currentAccount()) {
         const posts = getPosts();
         const message = BLP_MESSAGES[Math.floor(Math.random() * BLP_MESSAGES.length)];
         const author = DEMO_AUTHORS[Math.floor(Math.random() * DEMO_AUTHORS.length)];
-
         posts.unshift({
-          id:`blp-${Date.now()}-${Math.random().toString(36).slice(2)}`,
-          text:message,
-          date:new Date().toLocaleString([], {dateStyle:"medium", timeStyle:"short"}),
-          liked:false,
-          saved:false,
-          blp:true,
-          authorName:author.name,
-          authorHandle:author.username
+          id:`blp-${makeId()}`,text:message,date:dateNow(),liked:false,saved:false,
+          blp:true,comments:[],authorName:author.name,authorHandle:author.username
         });
-
-        savePosts(posts);
-        render();
-        showToast("A labeled Boss demo post was added.");
+        savePosts(posts); render(); showToast("A labeled Boss demo post was added.");
       }
-
       scheduleBLP();
-    }, delay);
+    },delay);
   }
 
   if (currentAccount()) {
@@ -635,7 +611,6 @@
     $("authScreen").hidden = false;
     $("app").hidden = true;
   }
-
   scheduleBLP();
 })();
 </script>
